@@ -1,0 +1,10 @@
+# Nur die Web-App gehört ins Repository
+*
+!.gitignore
+!index.html
+!manifest.webmanifest
+!supabase.sql
+!icons/
+!icons/apple-touch-icon.png
+!icons/icon-192.png
+!icons/icon-512.png
