@@ -1119,7 +1119,7 @@ function drawValve(g){
 function drawIcon(size, template){
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), u = size / 32;
   if (template) { g.scale(u, u); g.fillStyle = '#000'; drawValve(g); return c.toDataURL('image/png'); }
-  const gr = g.createLinearGradient(0,0,0,size); gr.addColorStop(0,'#3a8bff'); gr.addColorStop(1,'#0057d9');
+  const gr = g.createLinearGradient(0,0,0,size); gr.addColorStop(0,'#5cf5b0'); gr.addColorStop(.5,'#30b4e6'); gr.addColorStop(1,'#2b4cf0');
   g.fillStyle = gr; g.beginPath(); g.roundRect(2*u,2*u,28*u,28*u,7*u); g.fill();
   g.translate(size/2, size/2); g.scale(u*.62, u*.62); g.translate(-16, -16.5); g.fillStyle = '#fff'; drawValve(g);
   return c.toDataURL('image/png');
