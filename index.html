@@ -534,7 +534,7 @@ function renderHeader(){
   const f = new Intl.DateTimeFormat('de-DE', {day:'numeric', month:'short'});
   $('#range').textContent = `${f.format(a)} – ${f.format(b)}`;
   const desk = onDesk(), crit = desk.filter(t => tinfo(t).crit).length;
-  $('#stats').textContent = `${desk.length} auf dem Schreibtisch${crit ? ` · ${crit} terminkritisch` : ''}`;
+  $('#stats').textContent = `${desk.length} in der Pipeline${crit ? ` · ${crit} terminkritisch` : ''}`;
   $$('#viewSeg button').forEach(x => x.classList.toggle('on', x.dataset.v === ui.view));
 }
 
@@ -579,7 +579,7 @@ function renderCal(){
       const crit = tinfo(t).crit;
       html += `<div class="due ${crit?'crit':''}" data-id="${t.id}" style="--c:${taskColor(t)}" title="Deadline: ${esc(t.title)}${t.paused ? ' (pausiert)' : ''}">${FLAG}<span class="dot"></span>${esc(t.title)}</div>`;
     });
-    if (d === t0 && !sc.items.length) html += sync.loading ? `<div class="loading">Lädt …</div>` : `<div class="empty">Schreibtisch leer</div>`;
+    if (d === t0 && !sc.items.length) html += sync.loading ? `<div class="loading">Lädt …</div>` : `<div class="empty">Heute nichts in der Pipeline</div>`;
     html += `</div></div>`;
   });
 
@@ -1143,13 +1143,13 @@ function updateDesktop(){
   const show = fn => () => DESK.window.show().then(fn, fn);
   DESK.tray.set({
     icon: drawIcon(36, true), title: desk.length ? String(desk.length) + (crit.length ? ' ⚑' : '') : '',
-    toolTip: `${desk.length} auf dem Schreibtisch${crit.length ? ` · ${crit.length} terminkritisch` : ''}`,
+    toolTip: `${desk.length} in der Pipeline${crit.length ? ` · ${crit.length} terminkritisch` : ''}`,
     menu: [
       {label:'Pipeline öffnen', click: show(() => {})},
       {label:'Neue Aufgabe …', click: show(() => $('#q').focus())},
       {type:'separator'},
       ...(list.length ? list.map(t => ({label:(tinfo(t).crit ? '⚑ ' : '') + (t.title.length > 48 ? t.title.slice(0,47) + '…' : t.title), click: show(() => openTask(t.id))}))
-                      : [{label:'Schreibtisch leer', enabled:false}]),
+                      : [{label:'Heute nichts in der Pipeline', enabled:false}]),
       ...(desk.length > list.length ? [{label:`… und ${desk.length - list.length} weitere`, enabled:false}] : [])
     ]
   }).catch(() => { trayOn = false; });
