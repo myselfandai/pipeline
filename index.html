@@ -41,7 +41,7 @@
   --shadow:none; --hatch:rgba(118,118,128,.2); --ring:rgba(10,132,255,.45);
 }
 *{box-sizing:border-box}
-html{-webkit-font-smoothing:antialiased}
+html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--label);font:14px/1.35 var(--font);letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
@@ -539,6 +539,12 @@ function renderHeader(){
 }
 
 const narrow = () => matchMedia('(max-width:700px)').matches;
+// Drehen (Hoch-/Querformat): Kalender passend neu zeichnen, Status-Auswahl und Segmente gleich halten
+matchMedia('(max-width:700px)').addEventListener('change', () => render());
+['t','p'].forEach(k => {
+  $(`#${k}StatusSel`).addEventListener('change', e => setSeg(`#${k}Status`, e.target.value));
+  $(`#${k}Status`).addEventListener('click', () => setTimeout(() => { $(`#${k}StatusSel`).value = segVal(`#${k}Status`); }));
+});
 function renderCal(){
   const days = visibleDays(), t0 = todayISO();
   const scheds = Object.fromEntries(days.map(d => [d, dayPlan(d)]));
