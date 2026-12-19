@@ -22,6 +22,7 @@
   --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.08);
   --label:#000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3);
   --sep:rgba(60,60,67,.16); --sep2:rgba(60,60,67,.34);
+  --brand:#12a497;
   --blue:#007aff; --red:#ff3b30; --green:#34c759; --orange:#ff9500;
   --bar:rgba(242,242,247,.78); --seg-on:#fff; --hover:rgba(0,0,0,.05);
   --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
@@ -34,6 +35,7 @@
   --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.16);
   --label:#fff; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
   --sep:rgba(84,84,88,.55); --sep2:rgba(84,84,88,.9);
+  --brand:#47cfc3;
   --blue:#0a84ff; --red:#ff453a; --green:#30d158; --orange:#ff9f0a;
   --bar:rgba(22,22,24,.78); --seg-on:#636366; --hover:rgba(255,255,255,.07);
   --shadow:none; --hatch:rgba(118,118,128,.2); --ring:rgba(10,132,255,.45);
@@ -49,7 +51,7 @@ button{cursor:pointer}
 .bar{position:sticky;top:0;z-index:30;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
 .wrap{max-width:1680px;margin:0 auto;padding:0 24px}
 .bar-top{display:flex;align-items:center;gap:10px;padding:14px 0 10px;flex-wrap:wrap}
-h1{font:700 28px/1.1 var(--display);letter-spacing:.005em;margin:0 6px 0 0}
+h1{font:700 34px/1.1 var(--display);color:var(--brand);letter-spacing:.005em;margin:0 6px 0 0}
 .range{font:600 15px var(--display);color:var(--label)}
 .stats{color:var(--label2);font-size:13px;font-variant-numeric:tabular-nums}
 .spacer{flex:1}
@@ -200,7 +202,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
 @media (max-width:700px){.toast{font-size:15px;padding:12px 20px}.toast button{font-size:15px}}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media (max-width:700px){.wrap{padding:0 12px}h1{font-size:24px}.stats{width:100%;order:9}
+@media (max-width:700px){.wrap{padding:0 12px}h1{font-size:29px}.stats{width:100%;order:9}
   .cal{display:block;min-width:0}.cal-scroll{overflow:visible}
   .day{display:block;border-top:.5px solid var(--sep)}.day:first-child{border-top:0}
   .day.empty:not(.today){display:none}
@@ -213,7 +215,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
 @media (max-width:700px){
   body{font-size:16px}
   #viewSeg,#themeBtn,#qDate{display:none}
-  .bar-top{flex-wrap:wrap}.range{order:8;flex-basis:100%}
+  .bar-top{flex-wrap:wrap;gap:8px}.range{order:8;flex-basis:100%}.sync:empty{display:none}
   .btn{height:40px;font-size:16px}.btn.icon{width:40px}.btn svg{width:18px;height:18px}
   .range{font-size:17px}.stats{font-size:15px}.sync{font-size:14px}
   .field{height:44px;font-size:16px}.preview{font-size:14px}
