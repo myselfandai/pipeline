@@ -12,8 +12,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pipeline">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="themeColor" content="#f2f2f7">
+<script>
+  // Statusleiste der iPhone-App: iOS beachtet in Homescreen-Apps nur ein theme-color-Tag ohne media-Abfrage.
+  // Deshalb sofort beim Laden passend zum System setzen (vor dem ersten Zeichnen).
+  document.getElementById('themeColor').content = matchMedia('(prefers-color-scheme: dark)').matches ? '#111113' : '#f2f2f7';
+</script>
 <meta name="claude:search" content="Persönlicher Aufgabenplaner nach dem Schreibtisch-Prinzip: offene Aufgaben liegen heute auf dem Tisch und wandern mit, bis sie erledigt sind. Wochenansicht mit Deadlines, roter Flagge für terminkritische Aufgaben, Projekten und pausierten Aufgaben. Apple-Stil, hell und dunkel; ähnlich einer To-do-Liste mit Kalender.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["menu-bar"]}</script>
 <style>
@@ -790,7 +794,7 @@ $('#plist').addEventListener('click', e => { const r = e.target.closest('.prow[d
 function applyTheme(){
   const t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = t;
-  // Statusleiste der iPhone-App: zwei feste theme-color-Tags mit media-Abfrage im <head>; iOS wechselt selbst.
+  $('#themeColor').content = t === 'dark' ? '#111113' : '#f2f2f7'; // Statusleiste der iPhone-App
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => renderCal());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); });
