@@ -790,13 +790,7 @@ $('#plist').addEventListener('click', e => { const r = e.target.closest('.prow[d
 function applyTheme(){
   const t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = t;
-  // Statusleiste (iPhone-App): Farbe der Kopfzeile
-  // iOS übernimmt geänderte Werte nicht zuverlässig, deshalb das Meta-Tag jedes Mal neu anlegen.
-  const col = t === 'dark' ? '#111113' : '#f2f2f7';
-  if ($$('meta[name="theme-color"]').map(x => x.content).join() !== col) {
-    $$('meta[name="theme-color"]').forEach(x => x.remove());
-    const mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = col; document.head.appendChild(mt);
-  }
+  // Statusleiste der iPhone-App: zwei feste theme-color-Tags mit media-Abfrage im <head>; iOS wechselt selbst.
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => renderCal());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); });
