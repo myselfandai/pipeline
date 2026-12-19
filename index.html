@@ -795,7 +795,12 @@ function applyTheme(mode){
   const t = m === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
   document.documentElement.dataset.theme = t;
   // Statusleiste (iPhone-App) passend zur gewählten Darstellung, nicht zur Systemeinstellung: Farbe der Kopfzeile
-  $$('meta[name="theme-color"]').forEach(x => { x.removeAttribute('media'); x.content = t === 'dark' ? '#111113' : '#f2f2f7'; });
+  // iOS übernimmt geänderte Werte nicht zuverlässig, deshalb das Meta-Tag jedes Mal neu anlegen.
+  const col = t === 'dark' ? '#111113' : '#f2f2f7';
+  if ($$('meta[name="theme-color"]').map(x => x.content).join() !== col) {
+    $$('meta[name="theme-color"]').forEach(x => x.remove());
+    const mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = col; document.head.appendChild(mt);
+  }
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => renderCal());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'auto') { applyTheme(); render(); } });
