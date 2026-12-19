@@ -205,7 +205,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
 @media (max-width:700px){.wrap{padding:0 12px}h1{font-size:29px}.stats{width:100%;order:9}
   .cal{display:block;min-width:0}.cal-scroll{overflow:visible}
   .day{display:block;border-top:.5px solid var(--sep)}.day:first-child{border-top:0}
-  .day.empty:not(.today){display:none}
+  .day.blank:not(.today){display:none}
   .dh{display:flex;align-items:baseline;gap:8px;text-align:left;padding:12px 14px 4px;border:0!important}
   .dh .kw{position:static;order:3;margin-left:auto}.dh .dn{font-size:17px;width:auto;height:auto;line-height:1.2;margin:0;border-radius:0}
   .dh.today .dn{background:none;color:var(--red)}.dh .wd{font-size:13px}
@@ -553,7 +553,7 @@ function renderCal(){
   days.forEach((d,i) => {
     const wk = dow(d) === 1 || i === 0, hn = holiday(d), sc = scheds[d];
     const shown = sc.items.length || d === t0;
-    html += `<div class="day ${dow(d)===1&&i?'wk':''} ${d===t0?'today':''} ${shown?'':'empty'}">`;
+    html += `<div class="day ${dow(d)===1&&i?'wk':''} ${d===t0?'today':''} ${shown?'':'blank'}">`;
     const cls = ['dh', d===t0?'today':'', hn||isWeekend(d)?'hol':'', d<t0?'past':''].join(' ');
     html += `<div class="${cls}">${wk ? `<span class="kw">KW ${kw(d)}</span>` : ''}
       <div class="wd">${d===t0 ? 'Heute' : fromISO(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</div>
