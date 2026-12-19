@@ -214,7 +214,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
   .sec-h .hint{display:none}.bar-add .search{flex:1 1 100%}}
 @media (max-width:700px){
   body{font-size:16px}
-  #viewSeg,#themeBtn,#qDate{display:none}
+  #viewSeg,#qDate{display:none}
   .bar-top{flex-wrap:wrap;gap:8px}.range{order:8;flex-basis:100%}.sync:empty{display:none}
   .btn{height:40px;font-size:16px}.btn.icon{width:40px}.btn svg{width:18px;height:18px}
   .range{font-size:17px}.stats{font-size:15px}.sync{font-size:14px}
@@ -249,7 +249,6 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
       <button class="btn icon" id="prev" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="btn" id="todayBtn">Heute</button>
       <button class="btn icon" id="next" title="Weiter" aria-label="Weiter"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="btn icon" id="themeBtn" title="Hell/Dunkel" aria-label="Hell/Dunkel umschalten"><svg viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" fill="currentColor"/></svg></button>
       <button class="btn primary hidden" id="trayBtn" title="Pipeline als Symbol in der Mac-Menüleiste zeigen">In Menüleiste</button>
       <button class="btn icon" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 16 16"><path d="M13.54 6.65 L15.42 6.88 L15.42 9.12 L13.54 9.35 L12.87 10.96 L14.04 12.45 L12.45 14.04 L10.96 12.87 L9.35 13.54 L9.12 15.42 L6.88 15.42 L6.65 13.54 L5.04 12.87 L3.55 14.04 L1.96 12.45 L3.13 10.96 L2.46 9.35 L0.58 9.12 L0.58 6.88 L2.46 6.65 L3.13 5.04 L1.96 3.55 L3.55 1.96 L5.04 3.13 L6.65 2.46 L6.88 0.58 L9.12 0.58 L9.35 2.46 L10.96 3.13 L12.45 1.96 L14.04 3.55 L12.87 5.04Z M8 5.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2Z" fill="currentColor" fill-rule="evenodd"/></svg></button>
     </div>
@@ -337,9 +336,6 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
   <form method="dialog" id="setForm">
     <div class="dlg-h"><h2 tabindex="-1" autofocus>Einstellungen</h2></div>
     <div class="dlg-b">
-      <div class="glabel">Darstellung</div>
-      <div class="grp"><div class="row"><label>Erscheinungsbild</label>
-        <div class="seg" id="sTheme" data-name="stheme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div></div></div>
       <div id="deskGrp" class="hidden">
         <div class="glabel">Mac-App</div>
         <div class="grp">
@@ -357,7 +353,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
       </div>
       <input type="file" id="impFile" accept="application/json,.json" hidden>
     </div>
-    <div class="dlg-f"><span class="spacer"></span><button type="button" class="btn" id="sCancel">Abbrechen</button><button type="submit" class="btn primary">Sichern</button></div>
+    <div class="dlg-f"><span class="spacer"></span><button type="submit" class="btn primary">Fertig</button></div>
   </form>
 </dialog>
 
@@ -698,7 +694,6 @@ document.addEventListener('click', e => {
   const seg = b.parentElement; $$('#' + seg.id + ' button').forEach(x => x.classList.toggle('on', x === b));
   const v = b.dataset.v;
   if (seg.id === 'viewSeg') { ui.view = v; store.setItem(KEY+'.view', v); render(); }
-  if (seg.id === 'sTheme') applyTheme(v);
 });
 
 /* =========================================================
@@ -790,11 +785,11 @@ $('#plist').addEventListener('click', e => { const r = e.target.closest('.prow[d
 /* =========================================================
    Einstellungen, Export/Import
    ========================================================= */
-function applyTheme(mode){
-  const m = mode || S.settings.theme;
-  const t = m === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
+// Hell/Dunkel folgt immer der Systemeinstellung (keine eigene Auswahl).
+function applyTheme(){
+  const t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = t;
-  // Statusleiste (iPhone-App) passend zur gewählten Darstellung, nicht zur Systemeinstellung: Farbe der Kopfzeile
+  // Statusleiste (iPhone-App): Farbe der Kopfzeile
   // iOS übernimmt geänderte Werte nicht zuverlässig, deshalb das Meta-Tag jedes Mal neu anlegen.
   const col = t === 'dark' ? '#111113' : '#f2f2f7';
   if ($$('meta[name="theme-color"]').map(x => x.content).join() !== col) {
@@ -803,17 +798,12 @@ function applyTheme(mode){
   }
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => renderCal());
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'auto') { applyTheme(); render(); } });
-$('#themeBtn').onclick = () => { S.settings.theme = dark() ? 'light' : 'dark'; save(); applyTheme(); render(); };
-$('#settingsBtn').onclick = () => {
-  const s = S.settings;
-  setSeg('#sTheme', s.theme); $('#setDlg').showModal();
-};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); });
+$('#settingsBtn').onclick = () => $('#setDlg').showModal();
 $('#setForm').addEventListener('submit', e => {
   e.preventDefault();
-  Object.assign(S.settings, {theme:segVal('#sTheme')}); save(); applyTheme(); $('#setDlg').close(); render();
+  $('#setDlg').close();
 });
-$('#sCancel').onclick = () => { applyTheme(); $('#setDlg').close(); };
 $('#setDlg').addEventListener('close', () => applyTheme());
 async function download(name, text, type){
   if (IN_CLAUDE) { // im Artifact blockiert der Rahmen normale Downloads
