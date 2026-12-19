@@ -564,7 +564,7 @@ function renderCal(){
       const p = proj(t.project), c = taskColor(t), inf = tinfo(t), crit = !t.done && inf.crit;
       const dl = t.deadline ? `bis ${fmtDay(t.deadline)}` : '';
       const why = crit ? (inf.late ? ' · ⚑ Deadline überschritten' : ' · ⚑ Deadline in Kürze') : '';
-      const meta = kind === 'arrive' ? `<div class="b-meta arr">kommt auf den Tisch${dl ? ' · ' + dl : ''}</div>` : dl ? `<div class="b-meta">${dl}</div>` : '';
+      const meta = kind === 'arrive' ? `<div class="b-meta arr">kommt in die Pipeline${dl ? ' · ' + dl : ''}</div>` : dl ? `<div class="b-meta">${dl}</div>` : '';
       html += `<div class="blk ${t.done?'done':''} ${t.status==='review'?'review':''} ${crit?'crit':''}"
         draggable="true" data-id="${t.id}" style="--c:${c}"
         title="${esc(t.title)} · ${STATUS[t.status][0]}${dl ? ' · ' + dl : ''}${why}">
@@ -685,7 +685,7 @@ function quickAdd(){
   S.tasks.push(t);
   save(); q.value = ''; $('#qDate').value = '';
   render();
-  toast(t.paused ? 'Pausiert' : t.start > todayISO() ? `Kommt am ${fmtDay(t.start)} auf den Schreibtisch` : 'Auf dem Schreibtisch');
+  toast(t.paused ? 'Pausiert' : t.start > todayISO() ? `Kommt am ${fmtDay(t.start)} in die Pipeline` : 'In der Pipeline');
 }
 
 /* =========================================================
@@ -718,8 +718,8 @@ function openTask(id, preset = {}){
   updateDateRows();
   // Hinweis für bestehende Aufgaben
   const inf = id ? tinfo(t) : {};
-  $('#tPlan').innerHTML = !id || t.done ? '' : t.paused ? 'Pausiert: liegt nicht auf dem Schreibtisch.' :
-    (t.start > t0 ? `Kommt am ${fmtDay(t.start)} auf den Schreibtisch.` : 'Liegt auf dem Schreibtisch.') +
+  $('#tPlan').innerHTML = !id || t.done ? '' : t.paused ? 'Pausiert: liegt nicht in der Pipeline.' :
+    (t.start > t0 ? `Kommt am ${fmtDay(t.start)} in die Pipeline.` : 'Liegt in der Pipeline.') +
     (inf.crit ? ` ${FLAG}${inf.late ? 'Deadline überschritten' : 'Deadline in Kürze'}` : '');
   $('#taskDlg').showModal();
   if (!id) $('#tTitle').focus();
@@ -900,7 +900,7 @@ document.addEventListener('drop', e => {
   t.paused = false; t.start = day > t0 ? day : null;
   if (!t.start) t.order = minOrder() - 1;
   save(); render();
-  toast(t.start ? `Kommt am ${fmtDay(t.start)} auf den Schreibtisch` : 'Auf dem Schreibtisch');
+  toast(t.start ? `Kommt am ${fmtDay(t.start)} in die Pipeline` : 'In der Pipeline');
 });
 
 /* ---------- Bestätigen im Button (statt confirm(), das in Vorschauen gesperrt sein kann) ---------- */
