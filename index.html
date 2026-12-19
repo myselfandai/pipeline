@@ -100,7 +100,7 @@ main{padding:18px 0 60px}
 .dh.today .wd{color:var(--red)}
 .dh.today .dn{background:var(--red);color:#fff;font-weight:600}
 .dh .hn{font-size:10px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dh.hol .dn,.dh.past .dn{color:var(--label3)}
+.dh.hol:not(.today) .dn,.dh.past .dn{color:var(--label3)}
 .col{position:relative;border-left:.5px solid var(--sep);min-height:260px;padding:6px 6px 10px;display:flex;flex-direction:column;gap:6px}
 .col.today{background-color:color-mix(in srgb,var(--blue) 4%,transparent)}
 .col.hol{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px)}
