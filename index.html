@@ -797,7 +797,14 @@ function applyTheme(){
   $('#themeColor').content = t === 'dark' ? '#111113' : '#f2f2f7'; // Statusleiste der iPhone-App
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => renderCal());
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); });
+// iOS übernimmt die Farbe der Statusleiste in Homescreen-Apps nur beim Laden. Deshalb nach einem Wechsel
+// von Hell/Dunkel neu laden, sobald nichts verloren gehen kann (alles gespeichert, kein Dialog, keine Eingabe).
+const iosHomeApp = navigator.standalone === true && matchMedia('(pointer:coarse)').matches;
+function reloadWhenIdle(){
+  if (sync.pending.size || document.querySelector('dialog[open]') || $('#q').value.trim() || ui.dragId) return setTimeout(reloadWhenIdle, 1000);
+  location.reload();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); if (iosHomeApp) reloadWhenIdle(); });
 $('#settingsBtn').onclick = () => $('#setDlg').showModal();
 $('#setForm').addEventListener('submit', e => {
   e.preventDefault();
