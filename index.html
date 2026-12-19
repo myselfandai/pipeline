@@ -490,7 +490,7 @@ const minOrder = () => Math.min(1, ...S.tasks.map(t => t.order ?? 0));
 let PLAN = null;
 function plan(){
   if (PLAN) return PLAN;
-  const t0 = todayISO(), soon = addWorkdays(t0, 2);
+  const t0 = todayISO(), soon = addDays(t0, 2);
   const days = {}, info = {};
   const dayOf = d => days[d] ??= {items:[], hol:false};
   const byDl = (a,b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || (a.order??0) - (b.order??0);
@@ -655,7 +655,7 @@ function renderPreview(){
   el.classList.toggle('hidden', !$('#q').value.trim());
   if (!$('#q').value.trim()) { el.innerHTML = ''; return; }
   const r = resolveQuick(), p = proj(r.projId), t0 = todayISO();
-  const crit = r.deadline && r.deadline <= addWorkdays(t0, 2);
+  const crit = r.deadline && r.deadline <= addDays(t0, 2);
   el.innerHTML = `<span>→</span><span class="tag">${esc(r.title) || '<i style="color:var(--label3)">Titel fehlt</i>'}</span>
     <span class="tag" style="--c:${r.newProj ? color('gray') : p ? color(p.color) : color('gray')}"><span class="dot"></span>${r.newProj ? `Neu: ${esc(r.newProj)}` : esc(p?.name || 'Ohne Projekt')}</span>
     ${r.start ? `<span class="tag">ab ${fmtDay(r.start)}</span>` : ''}
@@ -702,8 +702,8 @@ function openTask(id, preset = {}){
   ui.edit = id || null;
   $('#tdTitle').textContent = id ? 'Aufgabe' : 'Neue Aufgabe';
   $('#tTitle').value = t.title; renderSelects(); $('#tProj').value = t.project || '';
-  $('#tHasStart').checked = !!t.start; $('#tStart').value = t.start || addWorkdays(t0, 1);
-  $('#tHasDl').checked = !!t.deadline; $('#tDl').value = t.deadline || addWorkdays(t0, 5);
+  $('#tHasStart').checked = !!t.start; $('#tStart').value = t.start || addDays(t0, 1);
+  $('#tHasDl').checked = !!t.deadline; $('#tDl').value = t.deadline || addDays(t0, 7);
   $('#tPaused').checked = !!t.paused;
   setSeg('#tStatus', t.status || 'open'); $('#tStatusSel').value = t.status || 'open'; $('#tNote').value = t.note || '';
   $('#tDel').classList.toggle('hidden', !id); $('#tDup').classList.toggle('hidden', !id);
