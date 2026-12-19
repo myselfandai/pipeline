@@ -889,7 +889,12 @@ document.addEventListener('dragover', e => {
   e.preventDefault(); e.dataTransfer.dropEffect = 'move';
   $$('.drop').forEach(x => x !== z && x.classList.remove('drop')); z.classList.add('drop');
 });
+// Nach dem Ablegen wird neu gezeichnet; die gezogene Karte ist dann weg und Safari schickt kein dragend mehr.
+// Sonst bliebe ui.dragId gesetzt, und der Abgleich (wartet aufs Ende des Ziehens) liefe nicht mehr.
+const endDragMode = () => { document.body.classList.remove('dragmode'); ui.dragId = null; };
+document.addEventListener('pointerdown', endDragMode);
 document.addEventListener('drop', e => {
+  setTimeout(endDragMode);
   const z = e.target.closest('.col,#backlog'); if (!z || !ui.dragId) return;
   e.preventDefault();
   const t = S.tasks.find(x => x.id === ui.dragId); if (!t) return;
