@@ -135,6 +135,7 @@ main{padding:18px 0 60px}
 
 /* ---------- Backlog ---------- */
 .backlog{padding:14px;min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1.5px dashed transparent;transition:border-color .15s,background .15s}
+.no-paused:not(.dragmode) .pz{display:none}
 .backlog.drop{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--bg2))}
 .chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 12px;border-radius:9px;background:color-mix(in srgb,var(--c) 15%,var(--bg2));cursor:grab;font-weight:500;user-select:none}
 .chip:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -212,6 +213,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
 @media (max-width:700px){
   body{font-size:16px}
   #viewSeg,#themeBtn,#qDate{display:none}
+  .bar-top{flex-wrap:wrap}.range{order:8;flex-basis:100%}
   .btn{height:40px;font-size:16px}.btn.icon{width:40px}.btn svg{width:18px;height:18px}
   .range{font-size:17px}.stats{font-size:15px}.sync{font-size:14px}
   .field{height:44px;font-size:16px}.preview{font-size:14px}
@@ -265,8 +267,8 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
 <main class="wrap">
   <div class="card cal-scroll"><div class="cal" id="cal"></div></div>
 
-  <div class="sec-h"><h2>Pausiert</h2><span class="cnt" id="blCount"></span><span class="spacer"></span><span class="hint">Klicken: bearbeiten · Hierher ziehen: pausieren · Auf „Heute“ ziehen: fortsetzen</span></div>
-  <div class="card backlog" id="backlog"></div>
+  <div class="sec-h pz"><h2>Pausiert</h2><span class="cnt" id="blCount"></span><span class="spacer"></span><span class="hint">Klicken: bearbeiten · Hierher ziehen: pausieren · Auf „Heute“ ziehen: fortsetzen</span></div>
+  <div class="card backlog pz" id="backlog"></div>
 
   <div class="sec-h"><h2>Projekte</h2><span class="spacer"></span><button class="btn plain" id="addProj">+ Projekt</button></div>
   <div class="card plist" id="plist"></div>
@@ -490,7 +492,7 @@ function plan(){
   if (PLAN) return PLAN;
   const t0 = todayISO(), soon = addWorkdays(t0, 2);
   const days = {}, info = {};
-  const dayOf = d => days[d] ??= {items:[], hol:!isWork(d)};
+  const dayOf = d => days[d] ??= {items:[], hol:false};
   const byDl = (a,b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || (a.order??0) - (b.order??0);
 
   S.tasks.forEach(t => {
@@ -507,15 +509,13 @@ function plan(){
     .forEach(t => dayOf(t.deadline).items.push({t, kind:'due'}));
   return PLAN = {days, info};
 }
-const dayPlan = d => plan().days[d] || {items:[], hol:!isWork(d)};
+const dayPlan = d => plan().days[d] || {items:[], hol:false};
 const tinfo = t => plan().info[t.id] || {};
 const onDesk = () => S.tasks.filter(t => !t.done && !t.paused && (!t.start || t.start <= todayISO()));
 
 function visibleDays(){
-  const n = ui.view === '1w' ? 5 : 10, out = [];
-  let d = ui.anchor;
-  while (out.length < n) { if (!isWeekend(d)) out.push(d); d = addDays(d, 1); }
-  return out;
+  const n = ui.view === '1w' ? 7 : 14;
+  return Array.from({length:n}, (_, i) => addDays(ui.anchor, i));
 }
 
 /* =========================================================
@@ -546,7 +546,7 @@ function renderCal(){
     const wk = dow(d) === 1 || i === 0, hn = holiday(d), sc = scheds[d];
     const shown = sc.items.length || d === t0;
     html += `<div class="day ${dow(d)===1&&i?'wk':''} ${d===t0?'today':''} ${shown?'':'empty'}">`;
-    const cls = ['dh', d===t0?'today':'', hn?'hol':'', d<t0?'past':''].join(' ');
+    const cls = ['dh', d===t0?'today':'', hn||isWeekend(d)?'hol':'', d<t0?'past':''].join(' ');
     html += `<div class="${cls}">${wk ? `<span class="kw">KW ${kw(d)}</span>` : ''}
       <div class="wd">${d===t0 ? 'Heute' : fromISO(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</div>
       <div class="dn">${fromISO(d).getDate()}${narrow() ? '. ' + fromISO(d).toLocaleDateString('de-DE',{month:'short'}) : ''}</div>${hn ? `<div class="hn">${esc(hn)}</div>` : ''}</div>`;
@@ -583,11 +583,12 @@ function renderCal(){
 function renderBacklog(){
   const list = S.tasks.filter(t => t.paused && !t.done).sort((a,b) => (a.order??0) - (b.order??0));
   $('#blCount').textContent = list.length || '';
+  document.body.classList.toggle('no-paused', !list.length);
   $('#backlog').innerHTML = list.length ? list.map(t => `
     <div class="chip paused" draggable="true" data-id="${t.id}" style="--c:${taskColor(t)}" title="${esc(proj(t.project)?.name || 'Ohne Projekt')}${t.deadline ? ' · Deadline ' + fmtDay(t.deadline) : ''}">
       <span class="dot"></span>${tinfo(t).crit ? FLAG : ''}${esc(t.title)}${t.status!=='open' ? stPill(t.status) : ''}${t.deadline ? `<span class="d">bis ${fmtDay(t.deadline)}</span>` : ''}
       <button class="e" data-act="edit" data-id="${t.id}" aria-label="Bearbeiten"><svg viewBox="0 0 16 16"><path d="M10.5 2.5 13.5 5.5 6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
-    </div>`).join('') : `<span class="empty">Nichts pausiert. Zieh eine Aufgabe hierher oder schalte im Dialog „Pausiert“ ein.</span>`;
+    </div>`).join('') : `<span class="empty">Hierher ziehen zum Pausieren</span>`;
 }
 
 function renderProjects(){
@@ -651,7 +652,8 @@ const newTask = r => ({id:uid(), title:r.title, project:r.projId ?? null, start:
 
 function renderPreview(){
   const el = $('#preview');
-  if (!$('#q').value.trim()) { el.innerHTML = `<span>Kürzel: <b>#Projekt</b> · Deadline: <b>fr</b>, <b>bis 24.12.</b> · Start: <b>ab mo</b> · <b>pausiert</b></span>`; return; }
+  el.classList.toggle('hidden', !$('#q').value.trim());
+  if (!$('#q').value.trim()) { el.innerHTML = ''; return; }
   const r = resolveQuick(), p = proj(r.projId), t0 = todayISO();
   const crit = r.deadline && r.deadline <= addWorkdays(t0, 2);
   el.innerHTML = `<span>→</span><span class="tag">${esc(r.title) || '<i style="color:var(--label3)">Titel fehlt</i>'}</span>
@@ -836,7 +838,7 @@ $('#clearDone').onclick = e => {
 /* =========================================================
    Interaktion: Klick, Drag & Drop
    ========================================================= */
-$('#prev').onclick = () => { const n = ui.view === '1w' ? 5 : 10; let d = ui.anchor, c = 0; while (c < n) { d = addDays(d,-1); if (!isWeekend(d)) c++; } ui.anchor = d; render(); };
+$('#prev').onclick = () => { ui.anchor = addDays(ui.anchor, ui.view === '1w' ? -7 : -14); render(); };
 $('#next').onclick = () => { ui.anchor = addDays(visibleDays().at(-1), 1); render(); };
 $('#todayBtn').onclick = () => { ui.anchor = todayISO(); render(); };
 $('#addBtn').onclick = quickAdd;
@@ -869,11 +871,11 @@ $('#backlog').addEventListener('click', e => {
 // Drag & Drop
 document.addEventListener('dragstart', e => {
   const el = e.target.closest('.blk,.chip'); if (!el) return;
-  ui.dragId = el.dataset.id;
+  ui.dragId = el.dataset.id; document.body.classList.add('dragmode');
   e.dataTransfer.setData('text/plain', el.dataset.id); e.dataTransfer.effectAllowed = 'move';
   requestAnimationFrame(() => $$(`[data-id="${ui.dragId}"].blk`).forEach(x => x.classList.add('dragging')));
 });
-document.addEventListener('dragend', () => { ui.dragId = null; $$('.dragging').forEach(x => x.classList.remove('dragging')); $$('.drop').forEach(x => x.classList.remove('drop')); });
+document.addEventListener('dragend', () => { ui.dragId = null; document.body.classList.remove('dragmode'); $$('.dragging').forEach(x => x.classList.remove('dragging')); $$('.drop').forEach(x => x.classList.remove('drop')); });
 document.addEventListener('dragover', e => {
   const z = e.target.closest('.col,#backlog'); if (!z || !ui.dragId) return;
   e.preventDefault(); e.dataTransfer.dropEffect = 'move';
