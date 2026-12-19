@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Pipeline">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
 <meta name="claude:search" content="Persönlicher Aufgabenplaner nach dem Schreibtisch-Prinzip: offene Aufgaben liegen heute auf dem Tisch und wandern mit, bis sie erledigt sind. Wochenansicht mit Deadlines, roter Flagge für terminkritische Aufgaben, Projekten und pausierten Aufgaben. Apple-Stil, hell und dunkel; ähnlich einer To-do-Liste mit Kalender.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["menu-bar"]}</script>
 <style>
@@ -792,7 +792,10 @@ $('#plist').addEventListener('click', e => { const r = e.target.closest('.prow[d
    ========================================================= */
 function applyTheme(mode){
   const m = mode || S.settings.theme;
-  document.documentElement.dataset.theme = m === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
+  const t = m === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
+  document.documentElement.dataset.theme = t;
+  // Statusleiste (iPhone-App) passend zur gewählten Darstellung, nicht zur Systemeinstellung: Farbe der Kopfzeile
+  $$('meta[name="theme-color"]').forEach(x => { x.removeAttribute('media'); x.content = t === 'dark' ? '#111113' : '#f2f2f7'; });
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => renderCal());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'auto') { applyTheme(); render(); } });
