@@ -80,7 +80,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:30px;backgrou
 .dot{width:8px;height:8px;border-radius:50%;background:var(--c,#8e8e93);flex:0 0 auto}
 
 /* ---------- Cards ---------- */
-main{padding:18px 0 60px}
+main.wrap{padding-top:18px;padding-bottom:60px}
 .card{background:var(--bg2);border-radius:14px;box-shadow:var(--shadow)}
 .sec-h{display:flex;align-items:center;gap:10px;margin:28px 4px 10px}
 .sec-h h2{font:700 20px var(--display);margin:0}
@@ -203,7 +203,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
 @media (max-width:700px){.toast{font-size:15px;padding:12px 20px}.toast button{font-size:15px}}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media (max-width:700px){.wrap{padding:0 12px}h1{font-size:29px}.stats{width:100%;order:9}
+@media (max-width:700px){.wrap{padding-left:12px;padding-right:12px}h1{font-size:29px}.stats{width:100%;order:9}
   .cal{display:block;min-width:0}.cal-scroll{overflow:visible}
   .day{display:block;border-top:.5px solid var(--sep)}.day:first-child{border-top:0}
   .day.blank:not(.today){display:none}
