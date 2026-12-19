@@ -893,6 +893,8 @@ document.addEventListener('dragover', e => {
 // Sonst bliebe ui.dragId gesetzt, und der Abgleich (wartet aufs Ende des Ziehens) liefe nicht mehr.
 const endDragMode = () => { document.body.classList.remove('dragmode'); ui.dragId = null; };
 document.addEventListener('pointerdown', endDragMode);
+// Absicherung: Während des Ziehens gibt es keine mousemove-Ereignisse; die erste Bewegung danach beendet den Ziehmodus.
+document.addEventListener('mousemove', e => { if (!e.buttons && document.body.classList.contains('dragmode')) endDragMode(); });
 document.addEventListener('drop', e => {
   setTimeout(endDragMode);
   const z = e.target.closest('.col,#backlog'); if (!z || !ui.dragId) return;
