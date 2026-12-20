@@ -623,7 +623,7 @@ function renderProjects(){
 
 function renderSelects(){
   const opts = `<option value="">Ohne Projekt</option>` + S.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  const q = $('#qProj'), v = q.value; q.innerHTML = opts; q.value = proj(v) ? v : (store.getItem(KEY+'.lastProj') && proj(store.getItem(KEY+'.lastProj')) ? store.getItem(KEY+'.lastProj') : '');
+  const q = $('#qProj'), v = q.value; q.innerHTML = opts + `<option value="__new">+ Neues Projekt …</option>`; q.value = proj(v) ? v : (store.getItem(KEY+'.lastProj') && proj(store.getItem(KEY+'.lastProj')) ? store.getItem(KEY+'.lastProj') : '');
   const tp = $('#tProj'), tv = tp.value; tp.innerHTML = opts + `<option value="__new">Neues Projekt …</option>`; tp.value = proj(tv) ? tv : '';
 }
 
@@ -742,7 +742,7 @@ function updateDateRows(){
 ['#tHasStart','#tHasDl'].forEach(s => $(s).addEventListener('change', updateDateRows));
 $('#tProj').addEventListener('change', e => {
   if (e.target.value !== '__new') return;
-  ui.projFromTask = true; openProj();
+  ui.projFrom = '#tProj'; openProj();
 });
 $('#taskForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -781,11 +781,15 @@ $('#projForm').addEventListener('submit', e => {
   let id = ui.projEdit;
   if (id) Object.assign(proj(id), {name, color:c, status}); else { id = uid(); S.projects.push({id, name, color:c, status}); }
   save(); $('#projDlg').close(); render();
-  if (ui.projFromTask) { $('#tProj').value = id; ui.projFromTask = false; }
+  if (ui.projFrom) { const sel = $(ui.projFrom); sel.value = id; if (ui.projFrom === '#qProj') { store.setItem(KEY+'.lastProj', id); renderPreview(); } ui.projFrom = null; }
 });
 $('#pCancel').onclick = () => $('#projDlg').close();
-// Aus dem Aufgaben-Dialog geöffnet und abgebrochen: Auswahl „Neues Projekt …“ zurücksetzen
-$('#projDlg').addEventListener('close', () => { if (ui.projFromTask) { ui.projFromTask = false; if ($('#tProj').value === '__new') $('#tProj').value = ''; } });
+// Aus einer Projekt-Auswahl („Neues Projekt …“) geöffnet und abgebrochen: vorige Auswahl wiederherstellen
+$('#projDlg').addEventListener('close', () => {
+  if (!ui.projFrom) return;
+  const sel = $(ui.projFrom); ui.projFrom = null;
+  if (sel.value === '__new') sel.value = sel.id === 'qProj' ? (proj(store.getItem(KEY+'.lastProj')) ? store.getItem(KEY+'.lastProj') : '') : '';
+});
 $('#pDel').onclick = e => {
   const n = S.tasks.filter(t => t.project === ui.projEdit).length;
   if (!armConfirm(e.currentTarget, 'Wirklich löschen?')) return;
@@ -868,7 +872,10 @@ $('#todayBtn').onclick = () => { ui.anchor = todayISO(); render(); };
 $('#addBtn').onclick = quickAdd;
 $('#q').addEventListener('input', renderPreview);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') quickAdd(); if (e.key === 'Escape') { e.target.value = ''; renderPreview(); e.target.blur(); } });
-['#qProj','#qDate'].forEach(s => $(s).addEventListener('change', () => { if (s === '#qProj') store.setItem(KEY+'.lastProj', $(s).value); renderPreview(); }));
+['#qProj','#qDate'].forEach(s => $(s).addEventListener('change', () => {
+  if (s === '#qProj') { if ($(s).value === '__new') { ui.projFrom = '#qProj'; openProj(); return; } store.setItem(KEY+'.lastProj', $(s).value); }
+  renderPreview();
+}));
 document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select') || document.querySelector('dialog[open]')) return;
   if (e.key === '/' || e.key === 'n') { e.preventDefault(); $('#q').focus(); }
