@@ -623,7 +623,7 @@ function renderProjects(){
 
 function renderSelects(){
   const opts = `<option value="">Ohne Projekt</option>` + S.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  const q = $('#qProj'), v = q.value; q.innerHTML = opts + `<option value="__new">+ Neues Projekt …</option>`; q.value = proj(v) ? v : (store.getItem(KEY+'.lastProj') && proj(store.getItem(KEY+'.lastProj')) ? store.getItem(KEY+'.lastProj') : '');
+  const q = $('#qProj'), v = q.value; q.innerHTML = opts + `<option value="__new">+ Neues Projekt</option>`; q.value = proj(v) ? v : (store.getItem(KEY+'.lastProj') && proj(store.getItem(KEY+'.lastProj')) ? store.getItem(KEY+'.lastProj') : '');
   const tp = $('#tProj'), tv = tp.value; tp.innerHTML = opts + `<option value="__new">Neues Projekt …</option>`; tp.value = proj(tv) ? tv : '';
 }
 
