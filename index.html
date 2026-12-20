@@ -68,6 +68,9 @@ h1{font:700 34px/1.1 ui-rounded,"SF Pro Rounded",var(--display);letter-spacing:.
 .btn.danger{background:none;color:var(--red)}
 .btn.danger.armed{background:var(--red);color:#fff}
 .btn svg{width:16px;height:16px}
+/* Filter: Trichter-Knopf mit unsichtbarer nativer Auswahl darüber (zeigt das System-Menü) */
+.filter{position:relative}.filter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;font-size:16px}
+.filter.on{background:var(--blue);color:#fff}
 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;height:32px;flex:0 0 auto}
 .seg button{border:0;background:none;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500;min-width:32px;transition:background .15s}
 .seg button.on{background:var(--seg-on);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
@@ -221,6 +224,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
   body{font-size:16px}
   #viewSeg,#qDate{display:none}
   .bar-top{flex-wrap:wrap;gap:8px}.range{order:8;flex-basis:100%}.sync:empty{display:none}
+  .bar-top .stats{width:auto;flex:1 1 0}.filter{order:10;margin:-10px 0}
   .btn{height:40px;font-size:16px}.btn.icon{width:40px}.btn svg{width:18px;height:18px}
   .range{font-size:17px}.stats{font-size:15px}.sync{font-size:14px}
   .field{height:44px;font-size:16px}.preview{font-size:14px}
@@ -255,6 +259,7 @@ textarea.bare{flex:1;height:auto;min-height:64px;padding:12px 0;resize:vertical}
       <button class="btn" id="todayBtn">Heute</button>
       <button class="btn icon" id="next" title="Weiter" aria-label="Weiter"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="btn primary hidden" id="trayBtn" title="Pipeline als Symbol in der Mac-Menüleiste zeigen">In Menüleiste</button>
+      <label class="btn icon filter" id="filterBtn" title="Filter" aria-label="Filter"><svg viewBox="0 0 16 16"><path d="M1.6 2.2h12.8a.6.6 0 0 1 .46.98L9.6 9.4v4.3a.5.5 0 0 1-.72.45l-2.2-1.1a.5.5 0 0 1-.28-.45V9.4L1.14 3.18a.6.6 0 0 1 .46-.98Z" fill="currentColor"/></svg><select id="filterSel" aria-label="Filter"><option value="">Alle anzeigen</option><option value="only">Nur Privat anzeigen</option><option value="hide">Privat ausschließen</option></select></label>
       <button class="btn icon" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 16 16"><path d="M13.54 6.65 L15.42 6.88 L15.42 9.12 L13.54 9.35 L12.87 10.96 L14.04 12.45 L12.45 14.04 L10.96 12.87 L9.35 13.54 L9.12 15.42 L6.88 15.42 L6.65 13.54 L5.04 12.87 L3.55 14.04 L1.96 12.45 L3.13 10.96 L2.46 9.35 L0.58 9.12 L0.58 6.88 L2.46 6.65 L3.13 5.04 L1.96 3.55 L3.55 1.96 L5.04 3.13 L6.65 2.46 L6.88 0.58 L9.12 0.58 L9.35 2.46 L10.96 3.13 L12.45 1.96 L14.04 3.55 L12.87 5.04Z M8 5.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2Z" fill="currentColor" fill-rule="evenodd"/></svg></button>
     </div>
     <div class="bar-add">
@@ -432,7 +437,7 @@ const IN_CLAUDE = !!window.claude?.use;
 const SB = { url: 'https://nhfdnhvwpwmkjbmwruih.supabase.co', key: 'sb_publishable_U4oLo75npLlWynoFP5aoiw_W-dvYW3m' };
 const IN_SB = !IN_CLAUDE && !!SB.url && !!SB.key;
 let S = IN_CLAUDE || IN_SB ? migrate({settings:{...DEF_SETTINGS}, projects:[], tasks:[]}) : load();
-const ui = { view: store.getItem(KEY+'.view') || (matchMedia('(max-width:700px)').matches ? '1w' : '2w'), anchor: todayISO(), edit: null, projEdit: null, grab: 0, dragId: null };
+const ui = { view: store.getItem(KEY+'.view') || (matchMedia('(max-width:700px)').matches ? '1w' : '2w'), anchor: todayISO(), edit: null, projEdit: null, grab: 0, dragId: null, filter: store.getItem(KEY+'.filter') || '' };
 
 function seed(){
   const p1 = {id:uid(), name:'Allgemein', color:'blue'}, p2 = {id:uid(), name:'Privat', color:'green'};
@@ -475,6 +480,10 @@ function save(){
   store.setItem(KEY, JSON.stringify(S));
 }
 const proj = id => S.projects.find(p => p.id === id);
+// Filter Privat: "" alle, "only" nur Privat, "hide" ohne Privat (Projekt mit dem Namen „Privat“)
+const isPrivat = t => (proj(t.project)?.name || '').trim().toLowerCase() === 'privat';
+const passes = t => !ui.filter || (ui.filter === 'only') === isPrivat(t);
+const tasks = () => S.tasks.filter(passes);
 const dark = () => document.documentElement.dataset.theme === 'dark';
 const color = key => (COLORS[key] || COLORS.gray)[dark() ? 1 : 0];
 const taskColor = t => color(proj(t.project)?.color);
@@ -503,18 +512,18 @@ function plan(){
     const late = t.deadline < t0;
     info[t.id] = {late, crit: late || t.deadline <= soon};
   });
-  const open = S.tasks.filter(t => !t.done && !t.paused).sort(byDl);
+  const open = tasks().filter(t => !t.done && !t.paused).sort(byDl);
   open.filter(t => !t.start || t.start <= t0).forEach(t => dayOf(t0).items.push({t, kind:'desk'}));
   open.filter(t => t.start > t0).forEach(t => dayOf(t.start).items.push({t, kind:'arrive'}));
-  S.tasks.filter(t => t.done && t.doneOn).sort((a,b) => (a.order??0) - (b.order??0))
+  tasks().filter(t => t.done && t.doneOn).sort((a,b) => (a.order??0) - (b.order??0))
     .forEach(t => dayOf(t.doneOn).items.push({t, kind:'done'}));
-  S.tasks.filter(t => !t.done && t.deadline && t.deadline > t0 && t.start !== t.deadline).sort(byDl)
+  tasks().filter(t => !t.done && t.deadline && t.deadline > t0 && t.start !== t.deadline).sort(byDl)
     .forEach(t => dayOf(t.deadline).items.push({t, kind:'due'}));
   return PLAN = {days, info};
 }
 const dayPlan = d => plan().days[d] || {items:[], hol:false};
 const tinfo = t => plan().info[t.id] || {};
-const onDesk = () => S.tasks.filter(t => !t.done && !t.paused && (!t.start || t.start <= todayISO()));
+const onDesk = () => tasks().filter(t => !t.done && !t.paused && (!t.start || t.start <= todayISO()));
 
 function visibleDays(){
   const n = ui.view === '1w' ? 7 : 14;
@@ -537,6 +546,8 @@ function renderHeader(){
   const desk = onDesk(), crit = desk.filter(t => tinfo(t).crit).length;
   $('#stats').textContent = `${desk.length} in der Pipeline${crit ? ` · ${crit} terminkritisch` : ''}`;
   $$('#viewSeg button').forEach(x => x.classList.toggle('on', x.dataset.v === ui.view));
+  $('#filterSel').value = ui.filter; $('#filterBtn').classList.toggle('on', !!ui.filter);
+  $('#filterBtn').title = ui.filter ? $('#filterSel').selectedOptions[0].text : 'Filter';
 }
 
 const narrow = () => matchMedia('(max-width:700px)').matches;
@@ -590,7 +601,7 @@ function renderCal(){
 }
 
 function renderBacklog(){
-  const list = S.tasks.filter(t => t.paused && !t.done).sort((a,b) => (a.order??0) - (b.order??0));
+  const list = tasks().filter(t => t.paused && !t.done).sort((a,b) => (a.order??0) - (b.order??0));
   $('#blCount').textContent = list.length || '';
   document.body.classList.toggle('no-paused', !list.length);
   $('#backlog').innerHTML = list.length ? list.map(t => `
@@ -806,6 +817,7 @@ function reloadWhenIdle(){
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); if (iosHomeApp) reloadWhenIdle(); });
 $('#settingsBtn').onclick = () => $('#setDlg').showModal();
+$('#filterSel').onchange = e => { ui.filter = e.target.value; store.setItem(KEY+'.filter', ui.filter); render(); };
 $('#setForm').addEventListener('submit', e => {
   e.preventDefault();
   $('#setDlg').close();
