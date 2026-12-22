@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <title>Pipeline</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png?v=3">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pipeline">
@@ -1163,7 +1163,7 @@ function drawIcon(size, template){
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), u = size / 32;
   // Menüleiste: einfarbig und formatfüllend (Motiv 500 × 552, Mitte 512/512)
   if (template) { const k = size * .94 / 552; g.translate(size/2, size/2); g.scale(k, k); g.translate(-512, -512); drawPipe(g, false); return c.toDataURL('image/png'); }
-  const gr = g.createLinearGradient(size*.3,0,size*.7,size); gr.addColorStop(0,'#5cf5b0'); gr.addColorStop(.5,'#2896e0'); gr.addColorStop(1,'#1a1fa8');
+  const gr = g.createLinearGradient(size*.3,0,size*.7,size); gr.addColorStop(0,'#1fc99c'); gr.addColorStop(.5,'#1273c8'); gr.addColorStop(1,'#131480');
   g.fillStyle = gr; g.beginPath(); g.roundRect(2*u,2*u,28*u,28*u,7*u); g.fill();
   g.translate(size/2, size/2); g.scale(28*u/1024*1.12, 28*u/1024*1.12); g.translate(-512, -512); drawPipe(g, true);
   return c.toDataURL('image/png');
