@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <title>Pipeline</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pipeline">
@@ -1145,24 +1145,27 @@ $('#logoutBtn').onclick = e => {
    Mac-App (Claude Desktop): Dock-Symbol, Menüleiste, Badge
    ========================================================= */
 let DESK = null, trayOn = false, traySig = '';
-// Motiv: P aus einem Rohr mit drei Muffen, wie icons/pipeline-icon.svg. Gezeichnet im 1024er-Raster.
-const P_FORM = 'M305 788A14 14 0 0 1 291 774V394A140 140 0 0 1 431 254H593A158 158 0 0 1 593 570H415A12 12 0 0 0 403 582V774A14 14 0 0 1 389 788ZM417 458H593A46 46 0 0 0 593 366H431A28 28 0 0 0 403 394V444A14 14 0 0 0 417 458Z';
-const P_INNEN = 'M375 800V394A56 56 0 0 1 431 338H593A74 74 0 0 1 593 486H403';
-const P_MUFFEN = [[273, 672, 148, 38], [520, 236, 38, 148], [446, 440, 38, 148]];
+// Motiv: P aus einem Rohr mit drei Muffen, das untere Rohr läuft hinter dem Stamm durch (wie icons/pipeline-icon.svg). 1024er-Raster.
+const P_FORM = 'M320 788V386A132 132 0 0 1 452 254H596A166 166 0 0 1 596 586H262V478H596A58 58 0 0 0 596 362H452A24 24 0 0 0 428 386V788Z';
+const P_INNEN = 'M401 860V386A51 51 0 0 1 452 335H596A85 85 0 0 1 596 505H160';
+const P_MUFFEN = [[302, 682, 144, 38], [536, 236, 38, 144], [478, 460, 38, 144]];
 function drawPipe(g, glas){
   const form = new Path2D(P_FORM), muffen = new Path2D(); P_MUFFEN.forEach(m => muffen.roundRect(...m, 11));
-  if (!glas) { g.fillStyle = '#000'; g.fill(form, 'evenodd'); g.fill(muffen); return; }
-  g.fillStyle = 'rgba(220,241,252,.9)'; g.fill(form, 'evenodd');
-  g.save(); g.clip(form, 'evenodd'); g.strokeStyle = 'rgba(38,142,222,.34)'; g.lineWidth = 56; g.stroke(new Path2D(P_INNEN)); g.restore();
+  if (!glas) { // einfarbig: Lücken neben dem Stamm zeigen, dass das Rohr dahinter liegt
+    g.fillStyle = '#000'; g.fill(form); g.clearRect(302, 470, 18, 124); g.clearRect(428, 470, 18, 124); g.fill(muffen); return;
+  }
+  g.fillStyle = 'rgba(220,241,252,.9)'; g.fill(form);
+  g.save(); g.clip(form); g.strokeStyle = 'rgba(38,142,222,.28)'; g.lineWidth = 54; g.stroke(new Path2D(P_INNEN)); g.restore();
+  g.fillStyle = 'rgba(248,253,255,.75)'; g.fillRect(320, 478, 108, 108);
   g.fillStyle = '#f6fbff'; g.fill(muffen);
 }
 function drawIcon(size, template){
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), u = size / 32;
-  // Menüleiste: einfarbig und formatfüllend (Motiv 478 × 552, Mitte 512/512)
+  // Menüleiste: einfarbig und formatfüllend (Motiv 500 × 552, Mitte 512/512)
   if (template) { const k = size * .94 / 552; g.translate(size/2, size/2); g.scale(k, k); g.translate(-512, -512); drawPipe(g, false); return c.toDataURL('image/png'); }
   const gr = g.createLinearGradient(size*.3,0,size*.7,size); gr.addColorStop(0,'#5cf5b0'); gr.addColorStop(.5,'#2896e0'); gr.addColorStop(1,'#1a1fa8');
   g.fillStyle = gr; g.beginPath(); g.roundRect(2*u,2*u,28*u,28*u,7*u); g.fill();
-  g.translate(size/2, size/2); g.scale(28*u/1024, 28*u/1024); g.translate(-512, -512); drawPipe(g, true);
+  g.translate(size/2, size/2); g.scale(28*u/1024*1.12, 28*u/1024*1.12); g.translate(-512, -512); drawPipe(g, true);
   return c.toDataURL('image/png');
 }
 function updateDesktop(){
